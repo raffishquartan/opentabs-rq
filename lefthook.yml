@@ -1,5 +1,9 @@
 pre-commit:
   commands:
+    betterleaks:
+      # Secret scan. opentabs-rq sets a local core.hooksPath, which replaces the
+      # global ~/.config/git/hooks/pre-commit hook that runs this scan elsewhere.
+      run: betterleaks protect --staged --no-banner --redact
     reject-ralph-state:
       run: |
         if git diff --cached --name-only | grep -qE '\.ralph/(prd\.json|progress\.txt)$'; then
