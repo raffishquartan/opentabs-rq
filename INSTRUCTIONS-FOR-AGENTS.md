@@ -8,6 +8,20 @@ machine, or that is asked to bring it up to date, follows this file.
 operating procedure. If the two disagree, `CLAUDE.fork.md` is the source of truth for the branch
 design, and this file should be corrected.
 
+## 0. The one rule that makes everything else work: keep `main` clean
+
+**`main` must stay exactly equal to an upstream release tag. Never commit, merge, cherry-pick,
+rebase fork work onto it, or edit any file on it. No exceptions, including docs, tooling, config,
+this file and "tiny" fixes.**
+
+This is the whole reason updating the fork is cheap. Because `main` has no fork commits, moving to a
+new upstream release is `git reset --hard <tag>` plus a rebuild of the branches on top, with no merge
+archaeology and no conflicts between fork work and upstream history. A single fork commit on `main`
+breaks that: every later upgrade then needs a rebase or merge of diverged histories, and the fork
+silently stops matching upstream. If a change seems to belong on `main`, it belongs on an `f/*`
+branch (or the foundations branch) instead. If `main` has ever drifted, verify with
+`git diff <tag> main` (must be empty) and reset it to the tag before doing anything else.
+
 ## 1. The model in one paragraph
 
 `main` is a byte-identical copy of an upstream release tag. It never carries fork commits. Every
@@ -42,7 +56,7 @@ from the tag, never carried forward. **The branch to check out, build and run is
 5. Smoke test: `node platform/cli/dist/cli.js status`, then call a benign tool such as
    `browser_list_tabs`.
 
-Never run work on `main`, and never push to `upstream`. Only `origin` is pushed to.
+Never do work on `main` (section 0), and never push to `upstream`. Only `origin` is pushed to.
 
 ## 3. Rule for new work
 
@@ -106,6 +120,6 @@ earlier keeps the old commits. After `git fetch origin`, reset each fork branch 
 - Never put personal information in commits, branch names, PR descriptions, fixtures or docs: real
   names, email addresses, phone numbers, postal addresses, home-directory paths, or paths that
   reveal the local machine layout. Use placeholders such as `<primary-checkout>`.
-- Do not edit `main`. Do not add fork-only files (this file, `CLAUDE.fork.md`, local config) to a
+- Do not edit `main` (section 0). Do not add fork-only files (this file, `CLAUDE.fork.md`, local config) to a
   branch that is going upstream as a PR; strip them from the PR diff.
 - Comments describe current behaviour only. No TODO/FIXME markers.
